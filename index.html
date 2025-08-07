@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WhatsApp Connector</title>
+  <style>
+    body { background: #111; color: #fff; text-align: center; font-family: sans-serif; }
+    #qr { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🔗 Connect to WhatsApp</h1>
+  <p>Your Code: <span id="code"></span></p>
+  <div id="qr">Loading QR...</div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    async function init() {
+      const res = await fetch('/new-session');
+      const data = await res.json();
+      const code = data.code;
+
+      document.getElementById('code').textContent = code;
+
+      const socket = io();
+      socket.emit('join-code', code);
+
+      socket.on('qr', (data) => {
+        document.getElementById('qr').innerHTML = `<img src="${data.qr}" width="300"/>`;
+      });
+
+      socket.on('ready', () => {
+        document.getElementById('qr').innerHTML = '<h2>✅ Connected!</h2>';
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
